@@ -3,6 +3,11 @@
 ## [4.2.1](https://github.com/Primajin/screenshots-ci-action/compare/v4.2.0...v4.2.1) (2026-12-26)
 
 
+### Bug Fixes
+
+* fail the action when release asset uploads fail ([#45](https://github.com/Primajin/screenshots-ci-action/pull/45))
+
+
 ### Dependencies
 
 * update playwright ([e938067](https://github.com/Primajin/screenshots-ci-action/commit/e9380673bf17fdb7ee8ab1483ca0436d6d2018f0))
@@ -18,7 +23,7 @@
 ### Dependencies
 
 * update @vitest/coverage-v8, playwright, vitest ([cd26145](https://github.com/Primajin/screenshots-ci-action/commit/cd26145097d8ebe50facaf5aa61b04ecaebf4ca8))
-* update playwright ([32ef33e](https://github.com/Primajin/screenshots-ci-action/commit/32ef33e19795145d1a35ab6a3b7a7a5c10a19c8d))
+* update playwright ([32ef33e](https://github.com/Primajin/screenshots-ci-action/commit/32ef33e19795145d1a35ab6a3b7a7a5c10a19c8d)
 
 ## [4.1.1](https://github.com/Primajin/screenshots-ci-action/compare/v4.1.0...v4.1.1) (2026-10-20)
 
@@ -34,10 +39,10 @@
 
 * add a mock phone status bar for mobile captures ([#29](https://github.com/Primajin/screenshots-ci-action/issues/29)) ([2a0dd03](https://github.com/Primajin/screenshots-ci-action/commit/2a0dd034411cd1e064fed8a87a54dc0f3f7a4bab))
 * add context-options and publish only the files each call wrote ([#24](https://github.com/Primajin/screenshots-ci-action/issues/24)) ([913c1f4](https://github.com/Primajin/screenshots-ci-action/commit/913c1f4306bc5d629eef7c4b3623c4ba06d4e2e7))
-* add report-page-problems for page errors and missed selectors ([#28](https://github.com/Primajin/screenshots-ci-action/issues/28)) ([75f8ba9](https://github.com/Primajin/screenshots-ci-action/commit/75f8ba9c2f3dee4faf1b57948f2a258688a5e4ee))
-* add the grow-viewport strategy for full-page captures ([#27](https://github.com/Primajin/screenshots-ci-action/issues/27)) ([a0cbcdd](https://github.com/Primajin/screenshots-ci-action/commit/a0cbcddf52505780d5f481b6e4f9d31afd371f42))
-* add the sizes input for custom resolutions ([#25](https://github.com/Primajin/screenshots-ci-action/issues/25)) ([159103e](https://github.com/Primajin/screenshots-ci-action/commit/159103ef4c42f123da046ec326a1ff631d29982b))
-* let several calls share one comment with comment-section ([#26](https://github.com/Primajin/screenshots-ci-action/issues/26)) ([b6b3218](https://github.com/Primajin/screenshots-ci-action/commit/b6b3218041a6bebdaaea910b9594d6ce492367e5))
+* add report-page-problems for page errors and missed selectors ([#28](https://github.com/Primajin/screenshots-ci-action/commit/75f8ba9c2f3dee4faf1b57948f2a258688a5e4ee))
+* add the grow-viewport strategy for full-page captures ([#27](https://github.com/Primajin/screenshots-ci-action/commit/a0cbcddf52505780d5f481b6e4f9d31afd371f42))
+* add the sizes input for custom resolutions ([#25](https://github.com/Primajin/screenshots-ci-action/commit/159103ef4c42f123da046ec326a1ff631d29982b))
+* let several calls share one comment with comment-section ([#26](https://github.com/Primajin/screenshots-ci-action/commit/b6b3218041a6bebdaaea910b9594d6ce492367e5))
 
 ## [4.0.0](https://github.com/Primajin/screenshots-ci-action/compare/v3.2.0...v4.0.0) (2026-10-17)
 
@@ -49,7 +54,7 @@
 
 ### Features
 
-* add pre-script support to run login or setup steps before capturing ([#11](https://github.com/Primajin/screenshots-ci-action/issues/11)) ([d1691a8](https://github.com/Primajin/screenshots-ci-action/commit/d1691a87ef4befaf581b1f66e828284e93f7c32a))
+* add pre-script support to run login or setup steps before capture ([#11](https://github.com/Primajin/screenshots-ci-action/issues/11)) ([d1691a8](https://github.com/Primajin/screenshots-ci-action/commit/d1691a87ef4befaf581b1f66e828284e93f7c32a))
 * customise how screenshots are posted to the pull request ([#14](https://github.com/Primajin/screenshots-ci-action/issues/14)) ([d3e3ecc](https://github.com/Primajin/screenshots-ci-action/commit/d3e3eccb793d0d1e3eae41d89a96402d1d37d9aa))
 * rename action inputs to kebab-case ([#13](https://github.com/Primajin/screenshots-ci-action/issues/13)) ([1bfea3c](https://github.com/Primajin/screenshots-ci-action/commit/1bfea3c54d282c36aecff9dceac1ba0ff57e3150))
 * replace Puppeteer with Playwright and ship as a composite action ([#10](https://github.com/Primajin/screenshots-ci-action/issues/10)) ([ed3882b](https://github.com/Primajin/screenshots-ci-action/commit/ed3882b106293c5ce7e11d96440610e7c6a91935))
@@ -85,7 +90,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* the action now runs on the node20 runtime and requires puppeteer v24 semantics.
+* the action now runs on the Node 20 runtime and requires puppeteer v24 semantics.
 
 ### Features
 
