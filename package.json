@@ -33,6 +33,7 @@
     "status.js",
     "status-bar.js",
     "telegram.js",
+    "upload-release-assets.js",
     "utils.js"
   ],
   "keywords": [
