@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.1](https://github.com/Primajin/screenshots-ci-action/compare/v4.2.0...v4.2.1) (2026-12-26)
+
+
+### Dependencies
+
+* update playwright ([e938067](https://github.com/Primajin/screenshots-ci-action/commit/e9380673bf17fdb7ee8ab1483ca0436d6d2018f0))
+
 ## [4.2.0](https://github.com/Primajin/screenshots-ci-action/compare/v4.1.1...v4.2.0) (2026-11-21)
 
 
