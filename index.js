@@ -1,6 +1,5 @@
 /* eslint-disable no-await-in-loop -- screenshots and uploads are intentionally sequential */
 /* eslint-disable camelcase -- the GitHub REST API and webhook payload use snake_case */
-import {promises as fs} from 'node:fs';
 import process from 'node:process';
 import * as core from '@actions/core';
 import * as github from '@actions/github';
@@ -20,10 +19,10 @@ import {
 	renderFailureComment,
 } from './comment.js';
 import {resolveCommentOptions} from './comment-options.js';
-import {readImageSize} from './image-size.js';
 import {annotateProblems, createProblemCollector} from './page-problems.js';
 import {publishComment, shouldUpload} from './pr-comment.js';
 import {createRunFiles, ensureScreenshotsDir} from './screenshots-dir.js';
+import {uploadReleaseAssets} from './upload-release-assets.js';
 import {
 	assertStatus,
 	resolveStatusOptions,
@@ -548,102 +547,57 @@ async function postFailureComment(error, commentOptions, problems) {
 	}
 }
 
-// Upload the images to the release; resolves to the ones that made it
-async function uploadImages(octokit, {owner, repo, releaseId}, files) {
-	const ISOTime = new Date().toISOString();
-	const uploaded = [];
-	for (const fileName of files) {
-		try {
-			// Upload image file to release page
-			const data = await fs.readFile(`${PATH}${fileName}`);
-			const result = await octokit.rest.repos.uploadReleaseAsset({
-				owner,
-				repo,
-				release_id: releaseId,
-				name: `${ISOTime}-${fileName}`,
-				data,
-			});
-			console.log('uploadReleaseAsset:', result);
-			if (result.data.browser_download_url) {
-				uploaded.push({
-					fileName,
-					name: `${ISOTime}-${fileName}`,
-					url: result.data.browser_download_url,
-					bytes: data.length,
-					...readImageSize(data),
-				});
-			}
-		} catch (error) {
-			console.error(`Failed to upload: ${fileName}`);
-			console.error(error);
-		}
-	}
-
-	return uploaded;
-}
-
 // Upload the images to the release and, unless switched off, post them to the PR
 async function uploadAndCommentImages(files, commentOptions, problems) {
-	try {
-		const {
-			repo: {owner, repo},
-			payload: {pull_request},
-		} = github.context;
+	const {
+		repo: {owner, repo},
+		payload: {pull_request},
+	} = github.context;
 
-		const releaseId = core.getInput('release-id') || '';
-		const octokit = github.getOctokit(process.env.GITHUB_TOKEN);
+	const releaseId = core.getInput('release-id') || '';
+	const octokit = github.getOctokit(process.env.GITHUB_TOKEN);
 
-		const uploaded = await uploadImages(octokit, {owner, repo, releaseId}, files);
-		if (uploaded.length === 0) {
-			return;
-		}
+	const uploaded = await uploadReleaseAssets(octokit, {owner, repo, releaseId}, files, PATH);
 
-		if (!pull_request || !commentOptions.comment) {
-			console.log('Comment skipped, uploaded:', uploaded.map(image => image.url));
-			return;
-		}
-
-		try {
-			const renderOptions = {
-				...commentOptions,
-				footer: commentOptions.footer ? buildFooter(pull_request) : null,
-				problems,
-			};
-			// Rendered when the earlier comment is known: a section is merged into
-			// its body, everything else is rendered as a whole. It runs again when the
-			// edit finds the comment gone, so a message is shown once.
-			const shown = new Set();
-			const render = previousBody => {
-				const {body, warnings, full} = buildCommentBody(uploaded, files, {...renderOptions, previousBody});
-				for (const message of new Set(warnings).difference(shown)) {
-					shown.add(message);
-					console.warn(message);
-				}
-
-				if (full) {
-					// GitHub would answer 422 and the section would silently never appear
-					core.warning(warnings.at(-1), {title: 'Comment is full'});
-					return null;
-				}
-
-				return body;
-			};
-
-			const result = await publishComment(octokit, {
-				owner,
-				repo,
-				issueNumber: pull_request.number,
-				render,
-				marker: commentMarker(commentOptions.tag),
-				mode: commentOptions.mode,
-			});
-			console.log(result.action === 'skipped' ? 'Comment not posted, the images are uploaded to the release.' : `Comment ${result.action}:`, result.id ?? '');
-		} catch (error) {
-			console.error(error);
-		}
-	} catch (error) {
-		console.error(error);
+	if (!pull_request || !commentOptions.comment) {
+		console.log('Comment skipped, uploaded:', uploaded.map(image => image.url));
+		return;
 	}
+
+	const renderOptions = {
+		...commentOptions,
+		footer: commentOptions.footer ? buildFooter(pull_request) : null,
+		problems,
+	};
+	// Rendered when the earlier comment is known: a section is merged into
+	// its body, everything else is rendered as a whole. It runs again when the
+	// edit finds the comment gone, so a message is shown once.
+	const shown = new Set();
+	const render = previousBody => {
+		const {body, warnings, full} = buildCommentBody(uploaded, files, {...renderOptions, previousBody});
+		for (const message of new Set(warnings).difference(shown)) {
+			shown.add(message);
+			console.warn(message);
+		}
+
+		if (full) {
+			// GitHub would answer 422 and the section would silently never appear
+			core.warning(warnings.at(-1), {title: 'Comment is full'});
+			return null;
+		}
+
+		return body;
+	};
+
+	const result = await publishComment(octokit, {
+		owner,
+		repo,
+		issueNumber: pull_request.number,
+		render,
+		marker: commentMarker(commentOptions.tag),
+		mode: commentOptions.mode,
+	});
+	console.log(result.action === 'skipped' ? 'Comment not posted, the images are uploaded to the release.' : `Comment ${result.action}:`, result.id ?? '');
 }
 
 // `files` are the names this call wrote, not everything in the directory

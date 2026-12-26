@@ -69,8 +69,9 @@ overwrite each other, so a re-run or another call of the action cannot collide.
 
 The price is that the assets **accumulate**: one run with the 7 desktop sizes
 and 2 devices adds 9, and **GitHub allows at most 1000 assets per release**.
-Once the release is full GitHub rejects further uploads, the log shows
-`Failed to upload` and no comment is posted. Plan for pruning, for
+Once the release is full GitHub rejects further uploads. The action fails on the
+first rejected asset and does not post a comment; assets uploaded earlier in
+that run remain on the release. Plan for pruning, for
 example a scheduled workflow (or a step at the end of your job) that deletes
 old assets of that one release:
 
@@ -152,6 +153,8 @@ jobs:
   or repository defaults the token to read-only, set both in the workflow (or
   job) as above. A workflow without a `permissions` block gets the repository's
   default.
+- If uploading an asset or posting the comment fails, the action step fails;
+  a failed upload does not produce a comment.
 - The trigger must be `pull_request`: the action takes the pull request number
   from the event. Without a pull request (a `push`, `workflow_dispatch`) nothing
   is posted. The `types` shown are the defaults of `pull_request`, spelled out for clarity.
@@ -169,9 +172,9 @@ them; see [PR comments](README.md#pr-comments) for the options):
 
 For a pull request from a fork (and for Dependabot) GitHub gives the workflow a
 **read-only** `GITHUB_TOKEN` and no secrets, whatever the `permissions` block
-says. The upload then fails: each file logs `Failed to upload` and no comment
-is posted, but the action itself does **not** fail and the screenshots are
-still in `screenshots/` for `actions/upload-artifact`.
+says. The upload then fails: the action logs `Failed to upload`, fails the
+workflow step, and does not post a comment. Screenshots are still in
+`screenshots/` for `actions/upload-artifact`.
 
 Options: skip the release step for these pull requests, for example
 `if: github.event.pull_request.head.repo.full_name == github.repository`
