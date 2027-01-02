@@ -69,49 +69,25 @@ overwrite each other, so a re-run or another call of the action cannot collide.
 
 The price is that the assets **accumulate**: one run with the 7 desktop sizes
 and 2 devices adds 9, and **GitHub allows at most 1000 assets per release**.
-Once the release is full GitHub rejects further uploads. The action fails on the
-first rejected asset and does not post a comment; assets uploaded earlier in
-that run remain on the release. Plan for pruning, for
-example a scheduled workflow (or a step at the end of your job) that deletes
-old assets of that one release:
+The action prunes the oldest assets before uploading when needed, so the release
+never goes over 999 assets. You can also set a lower maximum and/or an age limit.
+For example, set these in the action's `with` block:
 
 ```yaml
-name: prune screenshot assets
-on:
-  schedule:
-    - cron: '17 3 * * 0'
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  prune:
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      RELEASE_ID: '63601424' # your release-id
-    steps:
-      - name: Delete assets older than 30 days
-        run: |
-          set -euo pipefail
-          cutoff=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          # list first, then delete: deleting while the pages are still being read would skip assets
-          assets=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?per_page=100" \
-            --jq '.[] | [.id, .created_at] | @tsv')
-          echo "$assets" | while IFS=$'\t' read -r id created; do
-            if [[ -n "$id" && "$created" < "$cutoff" ]]; then
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
-            fi
-          done
+with:
+  release-id: 63601424
+  max-assets: 600
+  max-asset-age-days: 30
 ```
 
-GitHub disables scheduled workflows after 60 days without activity in the
-repository; the `workflow_dispatch` trigger above lets you run the job by hand
-then. Deleting an asset breaks the images of old comments that still point to it, so
-choose a retention that is longer than your pull requests live. This
-repository's own CI uses a variant that only prunes once the release holds more
-than 600 assets, see [README.ci.md](README.ci.md#pruning).
+The `max-assets` input defaults to `999` and must be a whole number from 1
+through 999. `max-asset-age-days` is a non-negative whole number. Both inputs
+are optional; when both are set, assets past the age limit are removed first,
+then the oldest remaining assets are
+deleted as needed to meet the count limit after this run's uploads. Pruning
+deletes assets from the release named by `release-id`; old comments that link to
+deleted assets will no longer display those images. Choose a retention that is
+longer than your pull requests live.
 
 ## 2. The workflow
 

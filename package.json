@@ -29,6 +29,7 @@
     "page-problems.js",
     "pr-comment.js",
     "pre-script.js",
+    "prune-release-assets.js",
     "screenshots-dir.js",
     "status.js",
     "status-bar.js",

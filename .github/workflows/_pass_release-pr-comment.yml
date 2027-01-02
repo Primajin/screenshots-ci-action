@@ -48,6 +48,8 @@ jobs:
           url: http://localhost:8080/
           devices: iPhone 13,iPad Pro 11 landscape
           release-id: ${{ env.CI_RELEASE_ID }}
+          max-assets: 600
+          max-asset-age-days: 30
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Assert the local screenshots
@@ -82,6 +84,8 @@ jobs:
           url: http://localhost:8080/
           devices: iPhone 13,iPad Pro 11 landscape
           release-id: ${{ env.CI_RELEASE_ID }}
+          max-assets: 600
+          max-asset-age-days: 30
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Assert the comment was updated in place (still one comment, same id, new images)
@@ -118,6 +122,8 @@ jobs:
           full-page: true
           type: jpeg
           release-id: ${{ env.CI_RELEASE_ID }}
+          max-assets: 600
+          max-asset-age-days: 30
           comment-tag: tall
           comment-headline: Tall page
         env:
@@ -160,6 +166,8 @@ jobs:
           no-desktop: true
           devices: iPhone 13
           release-id: ${{ env.CI_RELEASE_ID }}
+          max-assets: 600
+          max-asset-age-days: 30
           comment-layout: links
           comment-tag: links
           comment-headline: Links only
@@ -200,6 +208,8 @@ jobs:
           no-desktop: true
           devices: iPhone 13
           release-id: ${{ env.CI_RELEASE_ID }}
+          max-assets: 600
+          max-asset-age-days: 30
           comment: false
           comment-tag: silent
         env:
@@ -229,21 +239,3 @@ jobs:
           path: artifacts
           retention-days: 7
           if-no-files-found: warn
-      - name: Prune assets older than 30 days once the release nears its asset limit
-        if: always()
-        run: |
-          set -euo pipefail
-          # Housekeeping for the shared CI release only (id is the constant above).
-          assets=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$CI_RELEASE_ID/assets" --jq '.[] | [.id, .created_at] | @tsv')
-          total=$(echo "$assets" | grep -c . || true)
-          if [ "$total" -lt 600 ]; then
-            echo "Release has $total assets, nothing to prune"
-            exit 0
-          fi
-          cutoff=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          echo "Release has $total assets, pruning those created before $cutoff"
-          echo "$assets" | while IFS=$'\t' read -r id created; do
-            if [[ "$created" < "$cutoff" ]]; then
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
-            fi
-          done
