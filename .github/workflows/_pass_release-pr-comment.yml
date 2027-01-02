@@ -244,6 +244,6 @@ jobs:
           echo "Release has $total assets, pruning those created before $cutoff"
           echo "$assets" | while IFS=$'\t' read -r id created; do
             if [[ "$created" < "$cutoff" ]]; then
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
+              gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
             fi
           done
