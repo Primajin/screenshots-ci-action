@@ -28,7 +28,7 @@ describe('resolveAssetPruningOptions', () => {
 	test('parses optional limits', () => {
 		expect(resolveAssetPruningOptions({maxAssets: '250', maxAgeDays: '30'}))
 			.toEqual({maxAssets: 250, maxAgeDays: 30});
-		expect(resolveAssetPruningOptions({})).toEqual({});
+		expect(resolveAssetPruningOptions({})).toEqual({maxAssets: 999});
 	});
 
 	test.each(['0', '1000', '1.5', '-1', 'abc'])('rejects invalid max-assets %s', maxAssets => {

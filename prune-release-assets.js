@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop -- release assets are intentionally deleted sequentially */
 /* eslint-disable camelcase -- GitHub's REST API uses snake_case */
-function resolveAssetPruningOptions({maxAssets = '', maxAgeDays = ''}) {
+function resolveAssetPruningOptions({maxAssets = '999', maxAgeDays = ''}) {
 	const options = {};
 
 	if (maxAssets !== '') {

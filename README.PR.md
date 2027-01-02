@@ -80,10 +80,10 @@ with:
   max-asset-age-days: 30
 ```
 
-The `max-assets` input must be a whole number from 1 through 999; if omitted,
-the action still enforces the 999-asset safety limit. `max-asset-age-days` is a
-non-negative whole number. Both inputs are optional; when both are set, assets
-past the age limit are removed first, then the oldest remaining assets are
+The `max-assets` input defaults to `999` and must be a whole number from 1
+through 999. `max-asset-age-days` is a non-negative whole number. Both inputs
+are optional; when both are set, assets past the age limit are removed first,
+then the oldest remaining assets are
 deleted as needed to meet the count limit after this run's uploads. Pruning
 deletes assets from the release named by `release-id`; old comments that link to
 deleted assets will no longer display those images. Choose a retention that is

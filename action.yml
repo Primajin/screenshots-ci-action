@@ -122,8 +122,8 @@ inputs:
     default: ''
   max-assets:
     required: false
-    description: "Maximum number of screenshot assets to keep on the release after uploading. Oldest assets are deleted as needed. Must be a whole number from 1 to 999. Without this input, the action still enforces GitHub's 999-asset safety limit."
-    default: ''
+    description: "Maximum number of screenshot assets to keep on the release after uploading. Oldest assets are deleted as needed. Defaults to 999 and must be a whole number from 1 to 999."
+    default: '999'
   max-asset-age-days:
     required: false
     description: "Delete screenshot assets older than this many days before uploading. Must be a non-negative whole number. Empty (default) disables age-based pruning."
