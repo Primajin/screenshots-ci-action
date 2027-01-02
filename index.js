@@ -21,6 +21,7 @@ import {
 import {resolveCommentOptions} from './comment-options.js';
 import {annotateProblems, createProblemCollector} from './page-problems.js';
 import {publishComment, shouldUpload} from './pr-comment.js';
+import {pruneReleaseAssets, resolveAssetPruningOptions} from './prune-release-assets.js';
 import {createRunFiles, ensureScreenshotsDir} from './screenshots-dir.js';
 import {uploadReleaseAssets} from './upload-release-assets.js';
 import {
@@ -556,7 +557,12 @@ async function uploadAndCommentImages(files, commentOptions, problems) {
 
 	const releaseId = core.getInput('release-id') || '';
 	const octokit = github.getOctokit(process.env.GITHUB_TOKEN);
+	const pruningOptions = resolveAssetPruningOptions({
+		maxAssets: core.getInput('max-assets'),
+		maxAgeDays: core.getInput('max-asset-age-days'),
+	});
 
+	await pruneReleaseAssets(octokit, {owner, repo, releaseId}, files.length, pruningOptions);
 	const uploaded = await uploadReleaseAssets(octokit, {owner, repo, releaseId}, files, PATH);
 
 	if (!pull_request || !commentOptions.comment) {

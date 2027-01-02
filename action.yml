@@ -120,6 +120,14 @@ inputs:
     required: false
     description: "Id of an existing, published GitHub release (a pre-release is fine) that the screenshots are uploaded to as assets. Needed for the PR comment, see README.PR.md. Also needs the GITHUB_TOKEN env."
     default: ''
+  max-assets:
+    required: false
+    description: "Maximum number of screenshot assets to keep on the release after uploading. Oldest assets are deleted as needed. Must be a whole number from 1 to 999. Without this input, the action still enforces GitHub's 999-asset safety limit."
+    default: ''
+  max-asset-age-days:
+    required: false
+    description: "Delete screenshot assets older than this many days before uploading. Must be a non-negative whole number. Empty (default) disables age-based pruning."
+    default: ''
   comment:
     required: false
     description: "Post the uploaded screenshots to the pull request comment (needs release-id). false, 0, no and off switch it off: the screenshots are still uploaded to the release, nothing is posted. Default true."
@@ -206,6 +214,8 @@ runs:
         INPUT_POSITIVE-STATUSES: ${{ inputs.positive-statuses }}
         INPUT_NEGATIVE-STATUSES: ${{ inputs.negative-statuses }}
         INPUT_RELEASE-ID: ${{ inputs.release-id }}
+        INPUT_MAX-ASSETS: ${{ inputs.max-assets }}
+        INPUT_MAX-ASSET-AGE-DAYS: ${{ inputs.max-asset-age-days }}
         INPUT_COMMENT: ${{ inputs.comment }}
         INPUT_COMMENT-LAYOUT: ${{ inputs.comment-layout }}
         INPUT_COMMENT-OPEN: ${{ inputs.comment-open }}

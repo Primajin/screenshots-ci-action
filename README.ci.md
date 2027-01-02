@@ -198,7 +198,10 @@ every earlier run, so it starts by deleting the comment of that tag written by
 deletion in the CI, next to the pruning below.
 
 Assets are named `<ISO timestamp>-<file name>`, so scenarios and re-runs never
-collide; they accumulate over time. The scenario only counts assets created
+collide. Each action call dogfoods pruning with `max-asset-age-days: 30` and
+`max-assets: 600`: assets older than 30 days are deleted, and the oldest
+remaining assets are removed as needed to keep the release at or below 600,
+including room for the current upload. The scenario only counts assets created
 after the call started, and checks that an image URL is publicly downloadable
 (ranged GET, `image/*` or `application/octet-stream`). The comment must also
 carry the run's short commit sha (in the image URLs) and the head commit (in the
@@ -212,11 +215,11 @@ forks and Dependabot (read-only token) and when a PR is closed.
 
 ### Pruning
 
-A release holds at most 1000 assets and each run adds about 9. The last step of
-the scenario therefore deletes assets of release `415059795` (and only that
-release) older than 30 days, judged by the asset `created_at`. It does nothing
-while the release has fewer than 600 assets, so normally it is a no-op. Nothing
-else in the repository is deleted by CI (except the comment `pass-comment-section` starts from, see above).
+The action prunes assets from the release named by `release-id` during each
+upload call. The scenario's 30-day age limit and 600-asset cap exercise both
+pruning options, while the action's default 999-asset ceiling protects releases
+that do not set a lower cap. Nothing else in the repository is deleted by CI
+(except the comment `pass-comment-section` starts from, see above).
 
 Recreate the release if it is ever deleted:
 

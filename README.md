@@ -175,6 +175,8 @@ All inputs are optional except `url`. How switches are read differs a little:
 | `positive-statuses` | `''` | Comma-separated HTTP status codes that count as successful, e.g. `200,201`. `200` when not set. |
 | `negative-statuses` | `''` | Comma-separated HTTP status codes that explicitly fail the run, e.g. `404,500`. A code that is not in `positive-statuses` fails as well. |
 | `release-id` | `''` | Id of an existing, published GitHub release that the screenshots are uploaded to as assets; the PR comment shows these files. A long-lived pre-release shared by all pull requests works well. Needs the `GITHUB_TOKEN` env. See [README.PR.md](README.PR.md) and [PR comments](#pr-comments). |
+| `max-assets` | `''` | Maximum number of assets to keep on the release after uploading. Oldest assets are deleted as needed. Must be a whole number from 1 to 999. Even when unset, the action deletes oldest assets as needed to keep the release at GitHub's 999-asset limit. |
+| `max-asset-age-days` | `''` | Delete assets older than this many days before uploading. Must be a non-negative whole number. Empty disables age-based pruning. |
 | `comment` | `true` | Post the uploaded screenshots to the pull request. `false`, `0`, `no` and `off` (any case) switch it off: the screenshots are still uploaded to the release (needs `release-id`), nothing is posted. |
 | `comment-layout` | `details` | How the comment shows the screenshots: `details` (a collapsible section per group), `inline` (a heading per group, images shown directly) or `links` (only a list of links, no embedded images, the lightest). |
 | `comment-open` | `none` | Layout `details` only: which sections start open. `none` (all closed, so the page stays short and does not jump while images load), `first` or `all`. |
